@@ -57,8 +57,8 @@ services:
       API_SPEXIPEDIA_GRAPHQL_URL: ${SPEXIPEDIA_GRAPHQL_URL:-http://spexipedia-api:8080/api/graphql}
       SPEXIPEDIA_URL: ${SPEXIPEDIA_WEB_URL:-}
       # FGV memberships are copied from Medlemskap's change feed the same way, and Medlemskap is told about deleted spexare
-      API_MEDLEMSKAP_GRAPHQL_URL: ${MEMBERSHIP_GRAPHQL_URL:-http://membership-api:8080/api/graphql}
-      API_MEDLEMSKAP_API_URL: ${MEMBERSHIP_API_URL:-http://membership-api:8080}
+      API_MEMBERSHIP_GRAPHQL_URL: ${MEMBERSHIP_GRAPHQL_URL:-http://membership-api:8080/api/graphql}
+      API_MEMBERSHIP_API_URL: ${MEMBERSHIP_API_URL:-http://membership-api:8080}
       MEMBERSHIP_URL: ${MEMBERSHIP_WEB_URL:-}
       API_SEED_AUDIT_DATA: ${API_SEED_AUDIT_DATA}
       API_IMPORT_SAMPLE_DATA: ${API_IMPORT_SAMPLE_DATA}
