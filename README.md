@@ -241,6 +241,19 @@ Then repeat *First start*. With `API_IMPORT_SAMPLE_DATA=true` the sample data im
 users. To reset the realm as well, see `fgv-infra-deploy`. The secrets in `secrets/` and the dumps in `backups/`
 are kept.
 
+## Memory
+
+Every application shares the host, so the Java processes have memory limits and MySQL is kept small. The API's Java heap
+is half of its memory limit and uses the serial garbage collector, which suits small heaps and gives memory back. An
+`OutOfMemoryError` ends the process and Docker starts it again, so look for restarts (`docker compose ps`) and raise the
+limit if they happen. MySQL runs without the Performance Schema and the binary log (backups use `mysqldump`), which
+halves its memory.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `API_MEMORY` | `1g` | The API's memory limit |
+| `MYSQL_BUFFER_POOL_SIZE` | `128M` | InnoDB's buffer pool; raise it when the database outgrows it |
+
 ## Production
 
 Staging and production use the same `compose.yaml`; they differ only in `.env`:

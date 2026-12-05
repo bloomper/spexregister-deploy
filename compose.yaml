@@ -13,6 +13,13 @@ x-security-opt: &security-opt
 services:
   spexregister-mysql:
     image: ${MYSQL_IMAGE:-mysql:8.4}
+    # A small footprint: no Performance Schema and no binary log (backups use mysqldump)
+    command:
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-128M}
+      - --disable-log-bin
+      - --skip-name-resolve
+      - --max-connections=100
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_ROOT_PASSWORD
@@ -40,6 +47,8 @@ services:
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
       # The API refuses to import sample data in the production profile
       SPRING_PROFILES_ACTIVE: ${DEPLOY_ENV}
+      # The heap is a share of mem_limit; the serial collector suits small heaps and gives memory back
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=50 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
       SPRING_JPA_PROPERTIES_HIBERNATE_SEARCH_BACKEND_DIRECTORY_ROOT: /data/index_data
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8080/auth/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://${KEYCLOAK_HOST}/auth/realms/${KEYCLOAK_REALM}
@@ -73,6 +82,7 @@ services:
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE: ${SMTP_SSL:-false}
       MAIL_FROM: ${MAIL_FROM}
       ADMIN_NOTIFICATION_RECIPIENTS: ${ADMIN_NOTIFICATION_RECIPIENTS}
+    mem_limit: ${API_MEMORY:-1g}
     restart: unless-stopped
     logging: *logging
     security_opt: *security-opt
