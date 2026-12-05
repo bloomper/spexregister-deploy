@@ -132,6 +132,12 @@ elsewhere. When a spexare is deleted, the API tells Medlemskap, which keeps the 
 records. `MEMBERSHIP_WEB_URL` is where the web links a member to Medlemskap. The admin page *Underhåll* shows how far
 this copy has got too.
 
+The API accepts tokens only from the Keycloak clients in `API_SECURITY_AUTHORIZED_PARTIES` (see `compose.yaml` for the
+default list); others get `401`. To migrate from Spexregister 1.x (`spexregister-migration`), set it in `.env` to the
+default list plus `fgv-spexregister-migration`, and set `API_IMPORT_SAMPLE_DATA=false`, as the sample data would
+otherwise replace the migrated data at the next start. Then `docker compose up -d spexregister-api`. Remove the
+`API_SECURITY_AUTHORIZED_PARTIES` line again when the migration is done.
+
 The `spexregister-api` container runs as user and group 1000, so it needs to own `data/api`. Create the directories
 before the first start: Docker would otherwise create them owned by root, and the container couldn't write to them.
 
